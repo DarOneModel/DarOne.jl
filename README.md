@@ -1,7 +1,7 @@
 # DarOne.jl
 
 [![Tests](https://github.com/DarOneModel/DarOne.jl/actions/workflows/tests.yml/badge.svg)](https://github.com/DarOneModel/DarOne.jl/actions/workflows/tests.yml)
-[![Docker](https://github.com/DarOneModel/DarOne.jl/actions/workflows/docker.yml/badge.svg)](https://github.com/DarOneModel/DarOne.jl/actions/workflows/docker.yml)
+[![Docker](https://img.shields.io/badge/docker-image-2496ED.svg)](https://github.com/DarOneModel/DarOne.jl/pkgs/container/darone)
 [![Documentation](https://img.shields.io/badge/docs-dev-blue.svg)](https://daronemodel.github.io/DarOne.jl/build/)
 
 Built off of Gael Forget's MITgcmTools! (https://github.com/gaelforget/MITgcmTools.jl)
