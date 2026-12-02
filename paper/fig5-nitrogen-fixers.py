@@ -11,7 +11,8 @@ import numpy as np
 import xarray as xr
 
 SOURCE = Path(os.environ.get("DARONE_MITGCM_PATH", "/dar_one_docker/darwin3"))
-RUN_DIR = SOURCE / "verification" / "dar_one_config" / "run" / "n_30x30" / "run" / "ecco_gud_20261201_0001"
+# Newest ecco_gud_* output folder of the n_30x30 run
+RUN_DIR = sorted((SOURCE / "verification" / "dar_one_config" / "run" / "n_30x30" / "run").glob("ecco_gud_*"))[-1]
 OUTPUT = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).with_suffix(".png")
 
 # Initial nutrient gradients, matching nitrogen_fixers_run.jl
@@ -21,7 +22,7 @@ PO4_VALUES = np.linspace(0, 0.05, N_X)  # p_init_list, varies along y
 
 
 def sum_n_fixers(ds):
-    """Sum the diazotroph tracers (TRAC30-TRAC34)."""
+    """Return TRAC30, the smallest diazotroph (widen the range to sum more diazotrophs)."""
     return sum(ds[f"TRAC{i}"] for i in range(30, 31))
 
 
