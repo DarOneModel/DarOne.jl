@@ -162,16 +162,9 @@ Call `ClimateModels.git_log_init(config)` to setup git tracker and
 function setup(config::MITgcm_config)
     # check for existence of "verification/$(config_name)/run", else makes it
     !isdir(joinpath(config.folder)) ? mkdir(joinpath(config.folder)) : nothing
-    # check for existence of "verification/$(config_name)/run/$(config_ID)", else makes it
-    # TODO: if config_id folder already exists, add an int to the end and make that one
-    # avoid "file already exists" error  
-    # note: must propagate change to the config obj
-    # TODO: test by printing the config id in a run  
-    if isdir(joinpath(config.folder,string(config.ID)))
-        dt = now()
-        date = Dates.format(dt, "yyyy-mm-dd-HH-MM-SS")
-        config = @set config.ID = string(config.ID) * date
-    end
+    # check for existence of "verification/$(config_name)/run/$(config_ID)", else makes it.
+    # A unique ID is chosen (and its folder reserved) by `create_MITgcm_config`, so an
+    # existing folder here is the one that belongs to this config.
     !isdir(joinpath(config.folder,string(config.ID))) ? mkdir(joinpath(config.folder,string(config.ID))) : nothing
 
     pth_run=joinpath(config.folder,string(config.ID),"run")

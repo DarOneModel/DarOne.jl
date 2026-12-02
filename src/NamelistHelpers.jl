@@ -270,20 +270,51 @@ end
     create_MITgcm_config(config_id)
 
 Arguments:
-- config_id: unique name for your DarOne run  
+- config_id: name for your DarOne run
+
+If a run folder named `config_id` already exists, a short numeric suffix is added
+(`config_id_2`, `config_id_3`, ...) so earlier output is never overwritten. The folder
+is reserved immediately, so concurrent calls with the same `config_id` get distinct IDs.
+Use `config_obj.ID` or `rundir` to find where output went.
 
 Returns
 - config_obj::MITgcm_config
-- rundir::AbstractString - folder where output will be 
+- rundir::AbstractString - folder where output will be
 """
 function create_MITgcm_config(config_id::AbstractString)
     config_name = base_configuration
     println("mitgcm path ", darwin_root())
     println("base configuration = ", base_configuration)
     folder = joinpath(darwin_root(), "verification/$(config_name)/run")
-    config_obj = MITgcm_config(configuration=config_name, ID=config_id, folder=folder)
-    rundir = joinpath(folder, config_id, "run")
-    return config_obj, rundir 
+    run_id = reserve_run_id(folder, config_id)
+    run_id == config_id ||
+        @info "Run folder '$config_id' already exists; using '$run_id' instead"
+    config_obj = MITgcm_config(configuration=config_name, ID=run_id, folder=folder)
+    rundir = joinpath(folder, run_id, "run")
+    return config_obj, rundir
+end
+
+"""
+    reserve_run_id(folder, config_id)
+
+Create and return the first unused run folder name in `folder`: `config_id`, then
+`config_id_2`, `config_id_3`, ... Suffixes stay short to keep paths written into
+namelist files within Fortran line-length limits. `mkdir` is atomic, so concurrent
+callers (e.g. threaded grid runs) never receive the same ID.
+"""
+function reserve_run_id(folder::AbstractString, config_id::AbstractString)
+    mkpath(folder)
+    n = 1
+    while true
+        run_id = n == 1 ? String(config_id) : "$(config_id)_$n"
+        try
+            mkdir(joinpath(folder, run_id))
+            return run_id
+        catch e
+            (e isa Base.IOError && ispath(joinpath(folder, run_id))) || rethrow()
+        end
+        n += 1
+    end
 end
 
 """
