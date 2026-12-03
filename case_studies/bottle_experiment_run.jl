@@ -44,7 +44,7 @@ for i in 1:3
     update_end_time(config_obj, end_time)
 
     # output frequency 
-    frequency = 43200/3 # 604800 = one week, in seconds; 43200 = 12 hours 
+    frequency = 43200 # 604800 = one week, in seconds; 43200 = 12 hours 
     update_all_diagnostic_freqs(config_obj, frequency)
 
     # set temperature from seed file 

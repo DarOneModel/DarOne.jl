@@ -1,0 +1,7 @@
+# Python dependencies for the figure scripts in paper/ (Python 3.11).
+numpy==1.26.4
+xarray==2026.7.0
+netCDF4==1.6.5
+matplotlib==3.8.4
+# needed by xarray.open_mfdataset in fig3c-bottle-experiment.py
+dask==2026.11.0
