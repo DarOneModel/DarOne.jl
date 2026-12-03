@@ -1,5 +1,4 @@
 # Python dependencies for the figure scripts in paper/ (Python 3.11).
-# Install with: pip install -r paper/paper-requirements.txt
 numpy==1.26.4
 xarray==2026.7.0
 netCDF4==1.6.5
