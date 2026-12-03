@@ -8,10 +8,17 @@ WORKDIR /dar_one_docker
 # Debian Bookworm provides Python 3.11, required by Darwin3's Cog generator.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential gfortran libnetcdf-dev libnetcdff-dev \
-        git tcsh python3.11 python-is-python3 vim wget ca-certificates \
+        git tcsh python3.11 python3.11-venv python-is-python3 vim wget ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && git config --global user.name "DarOne" \
     && git config --global user.email "darone@localhost"
+
+# Python packages for the paper figure scripts in paper/.
+COPY paper/paper-requirements.txt /tmp/paper-requirements.txt
+RUN python3.11 -m venv /opt/darone-python \
+    && /opt/darone-python/bin/pip install \
+        --no-cache-dir -r /tmp/paper-requirements.txt
+ENV PATH="/opt/darone-python/bin:${PATH}"
 
 # Use the same source/configuration revisions as the scientific CI.
 WORKDIR /dar_one_docker/DarOne.jl
