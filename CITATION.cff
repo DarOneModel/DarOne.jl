@@ -1,0 +1,50 @@
+cff-version: "1.2.0"
+message: "If you use DarOne.jl in your research, please cite it using the Zenodo DOI."
+title: "DarOne.jl: A Flexible Framework for Ecosystem Model Exploration"
+abstract: >-
+  DarOne.jl is a framework written in Julia that maintains all of
+  the ecological and chemical complexity present in the MIT-Darwin global
+  biogeochemical ocean model while removing the computational and physical
+  complexity. It supports model-based testing of ecological predictions from field
+  and experimental observations, and gives non-experts access to modeling tools.
+type: software
+license: MIT
+repository-code: "https://github.com/DarOneModel/DarOne.jl"
+url: "https://daronemodel.github.io/DarOne.jl/build/"
+keywords:
+  - Julia
+  - marine ecosystem model
+  - biogeochemistry
+  - plankton
+  - MIT-Darwin
+  - MITgcm
+# TODO: after the first Zenodo release, add the concept DOI (resolves to the latest version):
+# identifiers:
+#   - type: doi
+#     value: "10.5281/zenodo.TODO"
+#     description: "Concept DOI for all versions of DarOne.jl"
+
+authors:
+  - family-names: Duckworth
+    given-names: Barbara
+    orcid: "https://orcid.org/0000-0002-4204-9000"
+  - family-names: Dutkiewicz
+    given-names: Stephanie
+    orcid: "https://orcid.org/0000-0002-0380-9679"
+  - family-names: Jahn
+    given-names: Oliver
+    orcid: "https://orcid.org/0000-0002-0130-5186"
+  - family-names: Hill
+    given-names: Christopher N.
+    orcid: "https://orcid.org/0000-0003-3417-9056"
+  - family-names: de Vries
+    given-names: Joost
+    orcid: "https://orcid.org/0000-0003-3427-6921"
+  - family-names: Follett
+    given-names: Christopher L.
+    orcid: "https://orcid.org/0000-0002-7164-1660"
+contact:
+  - family-names: Duckworth
+    given-names: Barbara
+    orcid: "https://orcid.org/0000-0002-4204-9000"
+
