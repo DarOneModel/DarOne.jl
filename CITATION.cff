@@ -18,11 +18,10 @@ keywords:
   - plankton
   - MIT-Darwin
   - MITgcm
-# TODO: after the first Zenodo release, add the concept DOI (resolves to the latest version):
-# identifiers:
-#   - type: doi
-#     value: "10.5281/zenodo.TODO"
-#     description: "Concept DOI for all versions of DarOne.jl"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24981894"
+    description: "Concept DOI for all versions of DarOne.jl"
 
 authors:
   - family-names: Duckworth

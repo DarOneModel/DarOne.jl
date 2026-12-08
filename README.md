@@ -4,6 +4,7 @@
 [![Documentation](https://img.shields.io/badge/docs-dev-blue.svg)](https://daronemodel.github.io/DarOne.jl/build/)
 [![Docker](https://img.shields.io/badge/docker-image-2496ED.svg)](https://github.com/DarOneModel/DarOne.jl/pkgs/container/darone)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/DarOneModel/DarOne.jl/blob/main/LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24981894.svg)](https://doi.org/10.5281/zenodo.24981894)
 
 Built off of Gael Forget's MITgcmTools! (https://github.com/gaelforget/MITgcmTools.jl)
 
