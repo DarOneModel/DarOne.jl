@@ -1,5 +1,5 @@
 cff-version: "1.2.0"
-message: "If you use DarOne.jl in your research, please cite it using the Zenodo DOI."
+message: "If you use DarOne.jl in your research, please cite it using the Zenodo DOI (10.5281/zenodo.24981894)."
 title: "DarOne.jl: A Flexible Framework for Ecosystem Model Exploration"
 abstract: >-
   DarOne.jl is a framework written in Julia that maintains all of
@@ -18,11 +18,10 @@ keywords:
   - plankton
   - MIT-Darwin
   - MITgcm
-# TODO: after the first Zenodo release, add the concept DOI (resolves to the latest version):
-# identifiers:
-#   - type: doi
-#     value: "10.5281/zenodo.TODO"
-#     description: "Concept DOI for all versions of DarOne.jl"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24981894"
+    description: "Concept DOI for all versions of DarOne.jl"
 
 authors:
   - family-names: Duckworth
