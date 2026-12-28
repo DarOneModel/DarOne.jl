@@ -332,6 +332,7 @@ function MITgcm_launch(config::MITgcm_config)
     # pth=pwd()
     # cd(joinpath(config.folder,string(config.ID),"run"))
     rundir = joinpath(config.folder,string(config.ID),"run")
+    check_vertical_diffusivity(config, rundir)
     tmp=["STOP NORMAL END"]
     try
         @info "$(Threads.threadid()) launching $(config.ID) with rundir $rundir  in ModelSteps!"

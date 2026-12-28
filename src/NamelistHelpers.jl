@@ -644,8 +644,7 @@ Set layer thicknesses in metres from the surface down after setup.
 The layer count must match the `SIZE.h` used for the build.
 """
 function update_vertical_grid(config, thicknesses::AbstractVector{<:Real})
-    file = joinpath(darwin_root(), "verification", config.configuration, "code", "SIZE.h")
-    nr = parse(Int, only(eachmatch(grid_size_pattern("Nr"), read(file, String))).match)
+    _, _, nr = grid_dimensions(config)
     length(thicknesses) == nr || throw(DimensionMismatch("Expected $nr layer thicknesses"))
     levels = collect(Float64, thicknesses)
     !any(h -> h isa Bool, thicknesses) && all(h -> isfinite(h) && h > 0, levels) ||
