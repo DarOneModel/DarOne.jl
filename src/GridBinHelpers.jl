@@ -24,6 +24,54 @@ function write_init_bin_file(config_obj, folder_name, file_name, data)
 end
 
 """
+    init_vertical_diffusivity(config, diffusivity; period)
+
+Write a single column of offline KPP diffusivities (m²/s). Rows are interior
+faces from the surface down. Columns are records centred at `period / 2`,
+`3period / 2`, ... seconds. Set `deltaTClock` first. Enable OFFLINE and KPP
+and match tracer and salinity background diffusivities in the experiment.
+"""
+function init_vertical_diffusivity(config, diffusivity::AbstractMatrix{<:Real}; period::Real)
+    header = joinpath(darwin_root(), "verification", config.configuration, "code", "SIZE.h")
+    source = read(header, String)
+    dimension(name) = parse(Int, only(eachmatch(grid_size_pattern(name), source)).match)
+    all(name -> dimension(name) == 1, ("sNx", "sNy", "nSx", "nSy", "nPx", "nPy")) ||
+        throw(ArgumentError("Expected a single column"))
+    faces, records = size(diffusivity)
+    faces == dimension("Nr") - 1 || throw(DimensionMismatch("Expected one row per interior face"))
+    !isempty(diffusivity) && all(k -> isfinite(k) && k >= 0, diffusivity) ||
+        throw(ArgumentError("Expected finite nonnegative diffusivities"))
+
+    rundir = joinpath(config.folder, config.ID, "run")
+    data = read_namelist(joinpath(rundir, "data"))
+    step = data.params[findfirst(==(:PARM03), data.groups)][:deltaTClock]
+    step > 0 && isfinite(period) && period > 0 && iszero(rem(period, step)) ||
+        throw(ArgumentError("period must be a positive multiple of deltaTClock"))
+    stride = Int(period / step)
+
+    off = read_namelist(joinpath(rundir, "data.off"))
+    fields = off.params[findfirst(==(:OFFLINE_PARM01), off.groups)]
+    clock = off.params[findfirst(==(:OFFLINE_PARM02), off.groups)]
+    timing = (; offlineIter0=0, offlineTimeOffset=0., deltaToffline=step,
+              offlineForcingPeriod=period, offlineForcingCycle=period * records, offlineLoadPrec=64)
+    if any(key != :KPP_DiffSFile && !isempty(strip(value)) for (key, value) in fields)
+        get!(clock, :offlineTimeOffset, 0.)
+        all(get(clock, key, nothing) == value for (key, value) in pairs(timing)) ||
+            throw(ArgumentError("Offline fields must share the same clock and precision"))
+    end
+
+    for (r, profile) in enumerate(eachcol(diffusivity))
+        # MITgcm indexes the face above each cell, including the unused surface.
+        file = "Kz." * lpad(r * stride, 10, '0')
+        write_init_bin_file(config, "mixing", file, Float64[0; profile])
+    end
+    prefix = joinpath("my_resources", "mixing", "Kz")
+    update_params(config, "data.off", ["OFFLINE_PARM01"; fill("OFFLINE_PARM02", length(timing))],
+                  (:KPP_DiffSFile, keys(timing)...), (prefix, values(timing)...))
+    return nothing
+end
+
+"""
     init_tracer_grid(config_obj, tracer_name, init_list, dim, grid_size=(5,3))
 
 Create a bin file of initial values for a tracer. For a grid of size (X, Y), the initial conditions for each grid cell are

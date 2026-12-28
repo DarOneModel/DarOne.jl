@@ -45,6 +45,7 @@ export write_palat_matrix
 
 # GridBinHelpers
 export init_tracer_grid, init_temperature_grid, init_radtrans_grid, init_radtrans_grid_xy
+export init_vertical_diffusivity
 
 #export pause, stop, clock, monitor, train, help
 export verification_experiments, read_namelist, write_namelist
@@ -71,37 +72,28 @@ Functions to modify the build-time parameters (files in dar_one_config > code)
 NOTE: dangerous! no copies of files are made
 """
 
-"""
-Default grid size is 1 x 1. 
+# Match only the number on a fixed-form continuation line, preserving the delimiter.
+grid_size_pattern(name) = Regex("(?im)^     & *$name *= *\\K[0-9]+(?= *[,)])")
 
 """
-function update_grid_size(x, y, file=joinpath(darwin_root(), "verification", base_configuration, "code", "SIZE.h"))
-    meta = read(file, String)
-    meta = split(meta, "\n")
-    
-    # find the first parameter line index = p_idx
-    p_idx = findall(x->occursin("PARAMETER",x), meta)[1]
-    
-    # get the lines at sNx and sNy are defined (1st two in the param list)
-    x_line = meta[p_idx+1]
-    y_line = meta[p_idx+2]
-    i = findfirst("=", x_line)
-    
-    # get only the value - print? 
-    current_x_val = replace(x_line, r"[^0-9]" => "")
-    current_y_val = replace(y_line, r"[^0-9]" => "")
-    
-    new_x = x
-    new_y = y
-    # 3 spaces after = is convention for this file
-    new_x_line = x_line[1:i[1]] * "   " * string(new_x) * ","
-    new_y_line = y_line[1:i[1]] * "   " * string(new_y) * "," 
-    
-    meta[p_idx+1] = new_x_line 
-    meta[p_idx+2] = new_y_line
-    
-    # write over file with new values
-    writedlm(file, meta)  
+    update_grid_size(x, y, file=...; nr=nothing)
+
+Set the horizontal grid size and optionally the number of vertical levels in
+`SIZE.h`. Omitting `nr` preserves the current level count. Rebuild after changes.
+"""
+function update_grid_size(x, y, file=joinpath(darwin_root(), "verification", base_configuration, "code", "SIZE.h"); nr=nothing)
+    source = read(file, String)
+    for (name, value) in (("sNx", x), ("sNy", y), ("Nr", nr))
+        name == "Nr" && isnothing(value) && continue
+        value isa Integer && !(value isa Bool) && value > 0 ||
+            throw(ArgumentError("$name must be a positive integer"))
+
+        pattern = grid_size_pattern(name)
+        count(pattern, source) == 1 || throw(ArgumentError("Expected one $name assignment in $file"))
+        source = replace(source, pattern => string(value))
+    end
+    write(file, source)
+    return nothing
 end
 
 """

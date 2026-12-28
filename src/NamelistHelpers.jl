@@ -152,7 +152,7 @@ end
 Return the int in the tracer name. i.e. `tracer_name_to_id("TRAC21")` will return 21      
 """
 function tracer_name_to_id(name)
-    return parse(Int64, name[5:6])
+    return parse(Int64, name[5:end])
 end
 
 """
@@ -603,7 +603,7 @@ end
 function update_ptracers_initialFile(config_obj, tracer_id, new_val)
     file_name = "data.ptracers"
     group_name = "PTRACERS_PARM01"
-    param_name = tracer_id>9 ? "PTRACERS_initialFile( $tracer_id)" : "PTRACERS_initialFile(  $tracer_id)"
+    param_name = "PTRACERS_initialFile($(lpad(tracer_id, 3)))"
     update_param(config_obj, file_name, group_name, param_name, run_relative_path(config_obj, new_val))
 end
 
