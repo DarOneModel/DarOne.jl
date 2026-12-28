@@ -640,9 +640,8 @@ end
 """
     update_vertical_grid(config, thicknesses)
 
-Set layer thicknesses in metres from the surface down after setup. Use the
-linear equation of state and expand scalar reference temperature and salinity
-to all levels. The layer count must match the `SIZE.h` used for the build.
+Set layer thicknesses in metres from the surface down after setup.
+The layer count must match the `SIZE.h` used for the build.
 """
 function update_vertical_grid(config, thicknesses::AbstractVector{<:Real})
     file = joinpath(darwin_root(), "verification", config.configuration, "code", "SIZE.h")
@@ -652,17 +651,7 @@ function update_vertical_grid(config, thicknesses::AbstractVector{<:Real})
     !any(h -> h isa Bool, thicknesses) && all(h -> isfinite(h) && h > 0, levels) ||
         throw(ArgumentError("Layer thicknesses must be finite and positive"))
 
-    data = read_namelist(joinpath(config.folder, config.ID, "run", "data"))
-    refs = data.params[findfirst(==(:PARM01), data.groups)]
-    function profile(value)
-        value isa Real && return fill(value, nr)
-        value isa AbstractVector && length(value) == nr ||
-            throw(DimensionMismatch("Expected $nr reference values"))
-        return value
-    end
-    update_params(config, "data", ["PARM04", "PARM01", "PARM01", "PARM01"],
-                  ["delZ", "tRef", "sRef", "eosType"],
-                  (levels, profile(refs[:tRef]), profile(refs[:sRef]), "LINEAR"))
+    update_param(config, "data", "PARM04", "delZ", levels)
     return nothing
 end
 

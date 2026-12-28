@@ -48,10 +48,15 @@ end
                 @test_throws ArgumentError update_vertical_grid(config, [10., 0., 17.])
                 @test_throws ArgumentError update_vertical_grid(config, [10., NaN, 17.])
             end
+            data = joinpath(rundir, "data")
+            parm01 = first(read_namelist(data).params)
             update_vertical_grid(config, h)
-            DarOne.update_params(config, "data", ["PARM01", fill("PARM03", 5)...],
-                                 ["writeBinaryPrec", "nenditer", "deltaTmom", "deltaTtracer",
-                                  "deltaTClock", "dumpInitAndLast"], (64, 4, 900, 900, 900, true))
+            @test first(read_namelist(data).params) == parm01
+
+            # The stock POLY3 coefficients cover a single level.
+            DarOne.update_params(config, "data", ["PARM01", "PARM01", fill("PARM03", 5)...],
+                                 ["eosType", "writeBinaryPrec", "nenditer", "deltaTmom", "deltaTtracer",
+                                  "deltaTClock", "dumpInitAndLast"], ("LINEAR", 64, 4, 900, 900, 900, true))
 
             field(name) = vec(read_mdsio(joinpath(rundir, name * ".data")))
             write(joinpath(rundir, "data.ptracers"), """
