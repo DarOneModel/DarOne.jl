@@ -638,6 +638,35 @@ function update_delX_delY_for_grid(config_obj, x_size, y_size)
 end
 
 """
+    update_vertical_grid(config, thicknesses)
+
+Set layer thicknesses in metres from the surface down after setup. Use the
+linear equation of state and expand scalar reference temperature and salinity
+to all levels. The layer count must match the `SIZE.h` used for the build.
+"""
+function update_vertical_grid(config, thicknesses::AbstractVector{<:Real})
+    file = joinpath(darwin_root(), "verification", config.configuration, "code", "SIZE.h")
+    nr = parse(Int, only(eachmatch(grid_size_pattern("Nr"), read(file, String))).match)
+    length(thicknesses) == nr || throw(DimensionMismatch("Expected $nr layer thicknesses"))
+    levels = collect(Float64, thicknesses)
+    !any(h -> h isa Bool, thicknesses) && all(h -> isfinite(h) && h > 0, levels) ||
+        throw(ArgumentError("Layer thicknesses must be finite and positive"))
+
+    data = read_namelist(joinpath(config.folder, config.ID, "run", "data"))
+    refs = data.params[findfirst(==(:PARM01), data.groups)]
+    function profile(value)
+        value isa Real && return fill(value, nr)
+        value isa AbstractVector && length(value) == nr ||
+            throw(DimensionMismatch("Expected $nr reference values"))
+        return value
+    end
+    update_params(config, "data", ["PARM04", "PARM01", "PARM01", "PARM01"],
+                  ["delZ", "tRef", "sRef", "eosType"],
+                  (levels, profile(refs[:tRef]), profile(refs[:sRef]), "LINEAR"))
+    return nothing
+end
+
+"""
 Update the palatability matrix for grazer preference where PALAT(X,Y) := rate at which predator Y eats prey X
 
 """
