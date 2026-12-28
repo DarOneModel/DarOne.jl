@@ -40,7 +40,7 @@ export update_POSi, update_PIC, update_ALK, update_O2, update_CDOM
 export update_pro, update_syn
 export TRACER_IDS, SECONDS
 export update_radtrans
-export update_delX_delY_for_grid, update_vertical_grid
+export update_delX_delY_for_grid
 export write_palat_matrix
 
 # GridBinHelpers
@@ -74,15 +74,6 @@ NOTE: dangerous! no copies of files are made
 
 # Match only the number on a fixed-form continuation line, preserving the delimiter.
 grid_size_pattern(name) = Regex("(?im)^     & *$name *= *\\K[0-9]+(?= *[,)])")
-
-function grid_dimensions(config)
-    file = joinpath(darwin_root(), "verification", config.configuration, "code", "SIZE.h")
-    source = read(file, String)
-    dimension(name) = parse(Int, only(eachmatch(grid_size_pattern(name), source)).match)
-    nx = dimension("sNx") * dimension("nSx") * dimension("nPx")
-    ny = dimension("sNy") * dimension("nSy") * dimension("nPy")
-    return nx, ny, dimension("Nr")
-end
 
 """
     update_grid_size(x, y, file=...; nr=nothing)
